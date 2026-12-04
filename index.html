@@ -21,7 +21,7 @@
 
   --text:#14181f;
   --text-2:#4b5563;
-  --text-3:#6b7280;
+  --text-3:#626b79;
 
   --accent:#1d4ed8;
   --accent-weak:#e8eeff;
@@ -864,7 +864,7 @@ function advance(key, val){
   if (key === "drinking") next = (state.ans.age === "20plus") ? "handover" : "source";
   state.step = next || "result";
   render();
-  window.scrollTo({ top:0, behavior:"instant" in window ? "instant" : "auto" });
+  focusView();
 }
 
 function back(){
@@ -875,11 +875,21 @@ function back(){
   if (i > -1) flow.slice(i).forEach(k => delete state.ans[k]);
   state.step = prev;
   render();
+  focusView();
 }
 
 function reset(){
   state = { step:"age", ans:{}, hist:[], view:"wizard" };
   render();
+  focusView();
+}
+
+function focusView(){
+  const heading = document.querySelector("#view h1, #view h2");
+  if (heading){
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll:true });
+  }
   window.scrollTo({ top:0 });
 }
 
@@ -1172,7 +1182,7 @@ document.getElementById("btnTheme").addEventListener("click", () => {
 document.getElementById("btnRefs").addEventListener("click", () => {
   state.view = state.view === "refs" ? "wizard" : "refs";
   render();
-  window.scrollTo({ top:0 });
+  focusView();
 });
 
 /* ---------- Tangentbord ---------- */
@@ -1182,12 +1192,12 @@ document.addEventListener("keydown", e => {
   if (tag === "INPUT" || tag === "TEXTAREA") return;
 
   if (e.key === "Escape" || e.key === "Backspace"){
-    if (state.view === "refs"){ state.view = "wizard"; render(); e.preventDefault(); }
+    if (state.view === "refs"){ state.view = "wizard"; render(); focusView(); e.preventDefault(); }
     else if (state.hist.length && state.step !== "result"){ back(); e.preventDefault(); }
     return;
   }
   const n = parseInt(e.key, 10);
-  if (n >= 1 && n <= 9){
+  if (n >= 1 && n <= 9 && e.target.closest?.("#view")){
     const btns = document.querySelectorAll("#view .options .opt");
     if (btns[n-1]){ btns[n-1].click(); e.preventDefault(); }
   }
